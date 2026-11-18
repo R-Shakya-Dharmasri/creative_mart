@@ -1,8 +1,8 @@
 
 import { Routes, Route, Link } from "react-router-dom";
-import { Download, Sparkles } from "lucide-react";
 
 import Navbar from "./components/Navbar";
+import HeroSection from "./components/HeroSection";
 
 import Home from "./pages/Home";
 import TemplateDetails from "./pages/TemplateDetails";
@@ -30,38 +30,10 @@ function App() {
           path="/"
           element={
             <>
-              {/* Hero Section */}
-              <section className="flex min-h-[75vh] flex-col items-center justify-center px-6 text-center">
+              {/* New Animated Hero Section */}
+              <HeroSection />
 
-                <div className="mb-6 flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-300">
-                  <Sparkles size={16} />
-                  Free Creative Resources
-                </div>
-
-                <h2 className="max-w-4xl text-5xl font-bold leading-tight md:text-7xl">
-                  Create Beyond
-                  <span className="text-violet-500">
-                    {" "}Boundaries.
-                  </span>
-                </h2>
-
-                <p className="mt-6 max-w-2xl text-lg text-zinc-400">
-                  Discover free Premiere Pro templates, social media
-                  designs, CV templates and creative assets.
-                  Preview, download and create something amazing.
-                </p>
-
-                <a
-                  href="#templates"
-                  className="mt-8 flex items-center gap-2 rounded-xl bg-violet-600 px-8 py-4 font-semibold transition hover:bg-violet-700"
-                >
-                  <Download size={20} />
-                  Browse Free Templates
-                </a>
-
-              </section>
-
-              {/* Templates Section */}
+              {/* Existing Templates Section */}
               <section id="templates">
                 <Home />
               </section>

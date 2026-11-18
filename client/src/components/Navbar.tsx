@@ -1,8 +1,8 @@
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
-
 import { useUserAuth } from "../context/UserAuthContext";
 import { LogOut, UserRound } from "lucide-react";
+import FilmStripLogo from "./FilmStripLogo";
 
 export default function Navbar() {
   const { user, loading, logout } = useUserAuth();
@@ -19,17 +19,33 @@ export default function Navbar() {
       document.getElementById("templates")?.scrollIntoView({
         behavior: "smooth",
       });
+    } else {
+      navigate("/#templates");
+
+      setTimeout(() => {
+        document.getElementById("templates")?.scrollIntoView({
+          behavior: "smooth",
+        });
+      }, 100);
     }
   }
 
   return (
-    <nav className="border-b border-zinc-800 bg-zinc-950/90 px-4 py-4 sm:px-8">
+    <nav className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/90 px-4 py-2 backdrop-blur-xl sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-        <Link to="/" className="text-3xl font-bold">
-          Sri<span className="text-violet-500">Vora.</span>
+
+        {/* SriVora Animated Logo */}
+        <Link
+          to="/"
+          className="flex shrink-0 items-center"
+          aria-label="SriVora Home"
+        >
+          <FilmStripLogo />
         </Link>
 
+        {/* Navigation Actions */}
         <div className="flex flex-wrap items-center gap-3">
+
           {!loading &&
             (user ? (
               <>
@@ -68,13 +84,14 @@ export default function Navbar() {
               </>
             ))}
 
-          <Link
-            to="/#templates"
+          <button
+            type="button"
             onClick={scrollToTemplates}
-            className="hidden rounded-lg bg-violet-600 px-5 py-2 font-medium transition hover:bg-violet-700 sm:inline-block"
+            className="hidden rounded-lg bg-violet-600 px-5 py-2 font-medium text-white transition hover:bg-violet-700 sm:inline-block"
           >
             Explore Templates
-          </Link>
+          </button>
+
         </div>
       </div>
     </nav>
