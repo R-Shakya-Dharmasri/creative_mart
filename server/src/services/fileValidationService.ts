@@ -26,6 +26,7 @@ const acceptedTypes: Record<UploadField, string[]> = {
 
   templateFile: [
     "application/zip",
+    "image/webp", "image/png", "image/jpeg",
   ],
 };
 
@@ -48,14 +49,19 @@ export async function validateUploadedFile(
     );
   }
 
-  if (field === "templateFile") {
+  if (field === "templateFile" && detected.mime === "application/zip") {
   await validateZipFile(file.path);
 }
+
+  const extension = file.originalname.split(".").pop()?.toLowerCase();
+  if (extension !== detected.ext && !(detected.ext === "jpg" && extension === "jpeg")) {
+    throw new Error(`File type mismatch: ${file.originalname}`);
+  }
 
   // Ensure detected format matches declared MIME.
   // Some ZIP uploads legitimately use alternative MIME labels.
   if (
-    field !== "templateFile" &&
+    !(field === "templateFile" && detected.mime === "application/zip") &&
     detected.mime !== file.mimetype
   ) {
     throw new Error(

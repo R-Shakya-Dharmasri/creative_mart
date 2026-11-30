@@ -16,6 +16,8 @@ type ApiTemplate = {
   title: string;
   description: string;
   category: string;
+  fileType?: string;
+  subcategory?: string;
   software?: string;
   thumbnailUrl: string;
   previewImages?: string[];
@@ -115,7 +117,7 @@ export default function TemplateDetails() {
       );
 
       const blob = new Blob([response.data], {
-        type: "application/zip",
+        type: response.data.type || "application/octet-stream",
       });
 
       const url = window.URL.createObjectURL(blob);
@@ -127,7 +129,7 @@ export default function TemplateDetails() {
           .slice(0, 100) || "SriVora_Template";
 
       link.href = url;
-      link.download = `${safeFileName}.zip`;
+      link.download = `${safeFileName}.${(template.fileType ?? "ZIP").toLowerCase()}`;
 
       document.body.appendChild(link);
       link.click();
@@ -273,7 +275,7 @@ export default function TemplateDetails() {
                     <FileArchive size={18} />
                     File Type
                   </span>
-                  <span>ZIP</span>
+                  <span>{template.fileType ?? "ZIP"}</span>
                 </div>
 
                 {/* File Size */}

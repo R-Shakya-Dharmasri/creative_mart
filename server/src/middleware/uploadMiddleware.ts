@@ -49,6 +49,7 @@ const allowedTypes: Record<string, string[]> = {
     "application/zip",
     "application/x-zip-compressed",
     "application/octet-stream",
+    "image/webp", "image/png", "image/jpeg",
   ],
 };
 
@@ -69,7 +70,7 @@ const allowedExtensions: Record<string, string[]> = {
     ".webm",
   ],
 
-  templateFile: [".zip"],
+  templateFile: [".zip", ".webp", ".png", ".jpg", ".jpeg"],
 };
 
 // ======================================

@@ -5,6 +5,9 @@ export interface ITemplate extends Document {
   title: string;
   description: string;
   category: string;
+  subcategory: string;
+  assetType: "template" | "image";
+  fileType: string;
   software: string;
 
   thumbnailUrl: string;
@@ -44,6 +47,9 @@ const templateSchema = new Schema<ITemplate>(
       trim: true,
     },
 
+    subcategory: { type: String, default: "", trim: true, maxlength: 100 },
+    assetType: { type: String, enum: ["template", "image"], default: "template" },
+    fileType: { type: String, enum: ["ZIP", "WEBP", "PNG", "JPG", "JPEG"], default: "ZIP" },
     software: {
       type: String,
       default: "Other",

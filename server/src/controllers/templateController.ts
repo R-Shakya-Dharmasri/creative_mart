@@ -74,11 +74,15 @@ export const createTemplate = async (
     const original = files.templateFile?.[0];
     const previews = files.previews ?? [];
 
-    if (!thumbnail || !original || previews.length === 0) {
+    const isImage = getText(req.body.category) === "Images";
+    const extension = path.extname(original?.originalname ?? "").toLowerCase();
+    const subcategory = getText(req.body.subcategory);
+    if (!original || !thumbnail || (!isImage && previews.length === 0) ||
+        (isImage ? ![".webp", ".png", ".jpg", ".jpeg"].includes(extension) || !subcategory || subcategory.length > 100 : extension !== ".zip")) {
       res.status(400).json({
         success: false,
         message:
-          "Thumbnail, original ZIP and at least one preview are required",
+          "Invalid asset files or missing image subcategory",
       });
 
       await removeFiles(allFiles);
@@ -143,6 +147,9 @@ export const createTemplate = async (
       title,
       description,
       category,
+      subcategory: isImage ? subcategory : "",
+      assetType: isImage ? "image" : "template",
+      fileType: extension.slice(1).toUpperCase(),
       software,
 
       thumbnailUrl: relativeFilePath(thumbnail),
@@ -231,7 +238,7 @@ export const downloadTemplate = async (
     // Prevent access outside originals directory
     if (
       path.dirname(filePath) !== originalsDirectory ||
-      path.extname(filePath).toLowerCase() !== ".zip"
+      !(template.assetType === "image" ? [".webp", ".png", ".jpg", ".jpeg"].includes(path.extname(filePath).toLowerCase()) : path.extname(filePath).toLowerCase() === ".zip")
     ) {
       res.status(403).json({
         success: false,
@@ -254,7 +261,7 @@ export const downloadTemplate = async (
     // 5. Download file
     res.download(
       filePath,
-      `${template._id}.zip`,
+      `${template._id}${path.extname(filePath)}`,
       async (error) => {
         if (error) {
           console.error("Download failed:", error);
@@ -306,6 +313,7 @@ export const updateTemplate = async (
       "title",
       "description",
       "category",
+      "subcategory",
       "software",
       "tags",
     ] as const;
@@ -364,6 +372,11 @@ export const updateTemplate = async (
       return;
     }
 
+    const existing = await Template.findById(id);
+    if (existing && updates.category !== undefined && (updates.category === "Images") !== (existing.assetType === "image")) {
+      res.status(400).json({ success: false, message: "Cannot change asset type through category editing" });
+      return;
+    }
     const template = await Template.findByIdAndUpdate(
       id,
       { $set: updates },

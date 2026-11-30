@@ -15,6 +15,10 @@ export default function AdminTemplateUpload() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
+  const [subcategory, setSubcategory] = useState("Christmas");
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState("");
+  const isImage = category === "Images";
   const [software, setSoftware] = useState("");
   const [tags, setTags] = useState("");
 
@@ -44,6 +48,22 @@ export default function AdminTemplateUpload() {
 
     setError("");
     setSuccess("");
+
+    if (isImage) {
+      if (!imageFiles.length || !subcategory.trim()) { setError("Select images and subcategory"); return; }
+      setLoading(true);
+      let completed = 0;
+      try {
+        for (const file of imageFiles) {
+          const name = file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ").slice(0, 120);
+          await uploadTemplate({ title: name, description: `${subcategory} creative image`, category: "Images", subcategory, software: "Other", tags: `${subcategory}, image`, thumbnail: file, previews: [], templateFile: file });
+          completed++; setProgress(`${completed}/${imageFiles.length} uploaded`);
+        }
+        navigate("/admin");
+      } catch { setImageFiles(imageFiles.slice(completed)); setError(`${completed} uploaded; remaining files retained for retry.`); }
+      finally { setLoading(false); }
+      return;
+    }
 
     if (!thumbnail || !templateFile || previews.length === 0) {
       setError("Thumbnail, at least one preview, and ZIP file are required.");
@@ -129,7 +149,7 @@ export default function AdminTemplateUpload() {
             </label>
             <input
               id="title"
-              required
+              required={!isImage}
               maxLength={120}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -144,7 +164,7 @@ export default function AdminTemplateUpload() {
             </label>
             <textarea
               id="description"
-              required
+              required={!isImage}
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -170,6 +190,7 @@ export default function AdminTemplateUpload() {
                 <option value="Social Media">Social Media</option>
                 <option value="Video Templates">Video Templates</option>
                 <option value="Presentations">Presentations</option>
+                <option value="Images">Images</option>
                 <option value="Other">Other</option>
               </select>
             </div>
@@ -211,7 +232,7 @@ export default function AdminTemplateUpload() {
             </p>
           </div>
 
-          <div className="space-y-5 rounded-xl border border-dashed border-slate-700 p-5">
+          {isImage ? <div className="space-y-4 rounded-xl border border-slate-700 p-5"><label className="block">Image subcategory<input required maxLength={100} value={subcategory} onChange={e => setSubcategory(e.target.value)} className="block w-full bg-slate-800 p-3 rounded-lg" /></label><input type="file" multiple accept=".webp,.png,.jpg,.jpeg" onChange={e => {setImageFiles(Array.from(e.target.files ?? [])); setProgress("");}} /><p>{imageFiles.length} images selected. Titles generated from filenames.</p><p role="status">{progress}</p></div> : <div className="space-y-5 rounded-xl border border-dashed border-slate-700 p-5">
             <div className="flex items-center gap-2 text-indigo-400">
               <UploadCloud size={20} />
               <h2 className="font-semibold">Upload Files</h2>
@@ -278,6 +299,7 @@ export default function AdminTemplateUpload() {
             </div>
           </div>
 
+          }
           {error && (
             <p role="alert" className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
               {error}

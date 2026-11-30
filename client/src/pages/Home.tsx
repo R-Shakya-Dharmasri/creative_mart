@@ -10,6 +10,7 @@ const categories = [
   "Premiere Pro",
   "CV Templates",
   "Social Media",
+  "Images",
 ];
 
 // MongoDB API response structure
@@ -17,6 +18,7 @@ type ApiTemplate = {
   _id: string;
   title: string;
   category: string;
+  subcategory?: string;
   thumbnailUrl?: string;
   downloads?: number;
   fileType?: string;
@@ -50,6 +52,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] =
     useState("All Templates");
 
+  const [subcategory, setSubcategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -72,6 +75,7 @@ export default function Home() {
             id: item._id,
             title: item.title,
             category: item.category,
+            subcategory: item.subcategory,
             image: getImageUrl(item.thumbnailUrl),
             downloads: item.downloads ?? 0,
             fileType: item.fileType ?? "ZIP",
@@ -106,7 +110,7 @@ export default function Home() {
   }, []);
 
   const filteredTemplates = templates.filter((template) => {
-    const matchesSearch = template.title
+    const matchesSearch = `${template.title} ${template.subcategory ?? ""}`
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
 
@@ -114,7 +118,7 @@ export default function Home() {
       activeCategory === "All Templates" ||
       template.category === activeCategory;
 
-    return matchesSearch && matchesCategory;
+    return matchesSearch && matchesCategory && (activeCategory !== "Images" || !subcategory || template.subcategory === subcategory);
   });
 
   return (
@@ -159,7 +163,7 @@ export default function Home() {
           {categories.map((category) => (
             <button
               key={category}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => { setActiveCategory(category); setSubcategory(""); }}
               className={`rounded-full border px-5 py-2 text-sm font-medium transition ${
                 activeCategory === category
                   ? "border-violet-600 bg-violet-600 text-white"
@@ -171,6 +175,7 @@ export default function Home() {
           ))}
         </div>
 
+        {activeCategory === "Images" && <select aria-label="Image subcategory" value={subcategory} onChange={e => setSubcategory(e.target.value)} className="mb-6 rounded-lg bg-zinc-900 p-3 border border-zinc-700"><option value="">All images</option>{[...new Set(templates.filter(t => t.category === "Images").map(t => t.subcategory).filter(Boolean))].map(s => <option key={s} value={s}>{s}</option>)}</select>}
         {/* Loading */}
         {loading && (
           <p className="text-center text-zinc-400">

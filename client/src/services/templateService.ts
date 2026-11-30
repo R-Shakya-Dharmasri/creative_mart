@@ -5,6 +5,7 @@ export type TemplateUploadData = {
   title: string;
   description: string;
   category: string;
+  subcategory?: string;
   software: string;
   tags: string;
   thumbnail: File;
@@ -24,6 +25,7 @@ export async function uploadTemplate(data: TemplateUploadData) {
   formData.append("title", data.title);
   formData.append("description", data.description);
   formData.append("category", data.category);
+  if (data.subcategory) formData.append("subcategory", data.subcategory);
   formData.append("software", data.software);
   formData.append("tags", data.tags);
 
