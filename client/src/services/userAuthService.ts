@@ -95,3 +95,10 @@ export function hasUserToken(): boolean {
     sessionStorage.getItem("srivora_user_token")
   );
 }
+
+// Exchange a verified Google ID credential for the usual SriVora user session.
+export async function loginWithGoogle(credential: string): Promise<AuthResponse> {
+  const response = await userApi.post<AuthResponse>("/users/google", { credential });
+  sessionStorage.setItem("srivora_user_token", response.data.token);
+  return response.data;
+}

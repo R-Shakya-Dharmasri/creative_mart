@@ -1,3 +1,4 @@
+import GoogleSignIn from "../../components/GoogleSignIn";
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -237,6 +238,8 @@ export default function UserRegister() {
               {!loading && <ArrowRight size={18} />}
             </button>
           </form>
+
+          <GoogleSignIn disabled={loading} />
 
           <p className="mt-7 text-center text-sm text-zinc-400">
             Already have an account?{" "}

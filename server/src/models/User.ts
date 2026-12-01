@@ -45,7 +45,6 @@ const userSchema = new Schema<IUser>(
 
     googleId: {
       type: String,
-      sparse: true,
     },
 
     role: {
@@ -73,6 +72,9 @@ userSchema.pre("validate", function () {
     );
   }
 });
+
+// Named index permits coexistence with the old non-unique sparse index on modern MongoDB.
+userSchema.index({ googleId: 1 }, { unique: true, sparse: true, name: "googleId_unique" });
 
 const User = mongoose.model<IUser>("User", userSchema);
 
