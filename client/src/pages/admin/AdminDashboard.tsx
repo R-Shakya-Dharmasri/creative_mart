@@ -263,6 +263,7 @@ export default function AdminDashboard() {
     <main className="mx-auto max-w-7xl px-6 py-12">
 
       {/* Dashboard Header */}
+      <div className="mb-5"><Link to="/admin/marketplace" className="inline-flex rounded-xl border border-violet-500/40 px-5 py-3 font-semibold text-violet-300 hover:bg-violet-500/10">Manage Buyers, Sellers & Services →</Link></div>
       <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="mb-2 flex items-center gap-2 text-violet-400">

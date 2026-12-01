@@ -10,6 +10,8 @@ import userAuthRoutes from "./routes/userAuthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import templateRoutes from "./routes/templateRoutes.js";
 
+import marketplaceRoutes from "./marketplace/routes.js";
+
 const app = express();
 
 const uploadsPath = path.resolve(
@@ -93,6 +95,8 @@ app.use("/api/users", userAuthRoutes);
 
 // Template routes
 app.use("/api/templates", templateRoutes);
+
+app.use("/api/marketplace", marketplaceRoutes);
 
 // 404 handler for unknown API routes
 app.use("/api", (_req, res) => {

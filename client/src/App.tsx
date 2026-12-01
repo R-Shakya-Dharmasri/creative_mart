@@ -15,6 +15,11 @@ import AdminTemplateUpload from "./pages/admin/AdminTemplateUpload";
 import UserRegister from "./pages/auth/UserRegister";
 import UserLogin from "./pages/auth/UserLogin";
 
+import { Creators, CreatorDetails } from "./pages/marketplace/Creators";
+import { Workspace, Profile } from "./pages/marketplace/Workspace";
+import { UserGate } from "./pages/marketplace/shared";
+import AdminMarketplace from "./pages/marketplace/AdminMarketplace";
+
 function App() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
@@ -47,6 +52,11 @@ function App() {
           element={<TemplateDetails />}
         />
 
+        <Route path="/creators" element={<Creators />} />
+        <Route path="/creators/:id" element={<CreatorDetails />} />
+        <Route path="/profile" element={<UserGate><Profile /></UserGate>} />
+        <Route path="/seller" element={<UserGate><Workspace /></UserGate>} />
+
         {/* User Authentication */}
         <Route
           path="/login"
@@ -66,6 +76,7 @@ function App() {
 
         {/* Protected Admin Routes */}
         <Route element={<ProtectedAdminRoute />}>
+          <Route path="/admin/marketplace" element={<AdminMarketplace />} />
           <Route
             path="/admin"
             element={<AdminDashboard />}

@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { member } from "../pages/marketplace/shared";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUserAuth } from "../context/UserAuthContext";
@@ -8,6 +10,21 @@ export default function Navbar() {
   const { user, loading, logout } = useUserAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [hasSeller, setHasSeller] = useState(false);
+  useEffect(() => {
+    if (!user) { setHasSeller(false); return; }
+    const controller = new AbortController();
+    member.get("/seller-status", { signal: controller.signal }).then(({data}) => {
+      if (!controller.signal.aborted) setHasSeller(Boolean(data.hasSeller));
+    }).catch(() => {});
+    const refresh = () => {
+      member.get("/seller-status", { signal: controller.signal }).then(({data}) => {
+        if (!controller.signal.aborted) setHasSeller(Boolean(data.hasSeller));
+      }).catch(() => {});
+    };
+    window.addEventListener("srivora-seller-changed", refresh);
+    return () => { controller.abort(); window.removeEventListener("srivora-seller-changed", refresh); };
+  }, [user?.id, location.pathname]);
 
   function handleLogout() {
     logout();
@@ -45,6 +62,9 @@ export default function Navbar() {
 
         {/* Navigation Actions */}
         <div className="flex flex-wrap items-center gap-3">
+
+          <Link to="/creators" className="rounded-lg px-3 py-2 font-medium text-violet-300 hover:text-white">Find Creators</Link>
+          <Link to="/seller" className="rounded-lg border border-violet-500/40 px-3 py-2 text-sm font-medium text-violet-300 hover:bg-violet-500/10">{user && hasSeller ? "Seller Workspace" : "Become a Seller"}</Link>
 
           {!loading &&
             (user ? (
