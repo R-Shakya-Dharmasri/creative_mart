@@ -15,7 +15,9 @@ export default function TemplateCard({
 
       <Link to={`/templates/${template.id}`}>
         <img
-          src={template.image}
+          src={template.image || "/images/preview-unavailable.svg"}
+          loading="lazy"
+          onError={(event) => { if (!event.currentTarget.src.endsWith("/images/preview-unavailable.svg")) event.currentTarget.src = "/images/preview-unavailable.svg"; }}
           alt={template.title}
           className="h-48 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
         />

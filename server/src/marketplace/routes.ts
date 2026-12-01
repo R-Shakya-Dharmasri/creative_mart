@@ -58,7 +58,14 @@ router.get("/creators", async (req, res) => {
     { $lookup: { from: User.collection.name, localField: "userId", foreignField: "_id", as: "account" } },
     { $match: { "account.isActive": true } },
     { $sort: { createdAt: -1, _id: -1 } },
-    { $facet: { items: [{ $skip: (current-1)*size }, { $limit: size }, { $project: { displayName: 1, bio: 1, category: 1 } }], total: [{ $count: "count" }] } }
+    { $facet: { items: [
+      { $skip: (current-1)*size }, { $limit: size },
+      { $lookup: { from: Listing.collection.name, let: { seller: "$_id" }, pipeline: [
+        { $match: { $expr: { $eq: ["$sellerId", "$$seller"] }, status: "approved", mime: /^image\// } },
+        { $sort: { createdAt: -1, _id: -1 } }, { $limit: 1 }, { $project: { _id: 1 } }
+      ], as: "cover" } },
+      { $project: { displayName: 1, bio: 1, category: 1, coverId: { $arrayElemAt: ["$cover._id", 0] } } }
+    ], total: [{ $count: "count" }] } }
   ]);
   res.json({ items: result?.items ?? [], total: result?.total?.[0]?.count ?? 0 });
 });

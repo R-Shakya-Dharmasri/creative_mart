@@ -168,7 +168,7 @@ export default function TemplateDetails() {
 
   if (error || !template) {
     return (
-      <main className="min-h-screen bg-zinc-950 px-6 py-32 text-center text-white">
+      <main className="min-h-screen bg-zinc-950 px-6 py-32 text-center text-sv-ink">
         <h1 className="text-3xl font-bold">
           Template Not Found
         </h1>
@@ -191,13 +191,13 @@ export default function TemplateDetails() {
   const previewImages = template.previewImages ?? [];
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
+    <main className="min-h-screen bg-zinc-950 text-sv-ink">
       <div className="mx-auto max-w-7xl px-6 py-12">
 
         {/* Back Navigation */}
         <Link
           to="/#templates"
-          className="mb-8 inline-flex items-center gap-2 text-zinc-400 transition hover:text-white"
+          className="mb-8 inline-flex items-center gap-2 text-zinc-400 transition hover:text-sv-ink"
         >
           <ArrowLeft size={18} />
           Back to Templates

@@ -51,8 +51,8 @@ export default function ProtectedAdminRoute() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#09090f] flex items-center justify-center">
-        <p className="text-white">
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <p className="text-sv-ink">
           Verifying admin session...
         </p>
       </div>

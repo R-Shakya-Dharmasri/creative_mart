@@ -36,6 +36,14 @@ export async function loginWithGoogle(req: Request, res: Response): Promise<void
     return;
   }
   const googleId = payload.sub;
+  // Only store avatar URLs returned by verified Google identity tokens.
+  let photoUrl: string | undefined;
+  if (payload.picture && payload.picture.length <= 2048) {
+    try {
+      const url = new URL(payload.picture);
+      if (url.protocol === "https:" && (url.hostname === "googleusercontent.com" || url.hostname.endsWith(".googleusercontent.com"))) photoUrl = url.href;
+    } catch { /* Invalid avatar URL; show initials instead. */ }
+  }
   const email = payload.email.trim().toLowerCase();
   const displayName = payload.name?.trim().slice(0, 100) || "SriVora User";
   const name = displayName.length >= 2 ? displayName : "SriVora User";
@@ -48,7 +56,7 @@ export async function loginWithGoogle(req: Request, res: Response): Promise<void
         return;
       }
       try {
-        user = await User.create({ name, email, googleId, authProvider: "google", role: "user", isActive: true });
+        user = await User.create({ name, email, googleId, photoUrl, authProvider: "google", role: "user", isActive: true });
       } catch (error: unknown) {
         if (typeof error !== "object" || error === null || !("code" in error) || error.code !== 11000) throw error;
         // Handle concurrent first sign-ins without linking unrelated accounts.
@@ -63,9 +71,13 @@ export async function loginWithGoogle(req: Request, res: Response): Promise<void
       res.status(403).json({ message: "Account is disabled." });
       return;
     }
+    if (photoUrl && user.photoUrl !== photoUrl) {
+      await User.updateOne({ _id: user._id, googleId, authProvider: "google" }, { $set: { photoUrl } });
+      user.photoUrl = photoUrl;
+    }
     const token = jwt.sign({ userId: user.id, role: "user" }, secret, { expiresIn: "2h" });
     res.status(200).json({ message: "Google sign-in successful", token, user: {
-      id: user.id, name: user.name, email: user.email, role: user.role, authProvider: user.authProvider,
+      id: user.id, name: user.name, email: user.email, role: user.role, authProvider: user.authProvider, photoUrl: user.photoUrl,
     } });
   } catch {
     // Do not log credentials or identity payloads.

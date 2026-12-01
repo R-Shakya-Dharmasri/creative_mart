@@ -7,6 +7,7 @@ export interface IUser extends Document {
   passwordHash?: string;
   authProvider: "local" | "google";
   googleId?: string;
+  photoUrl?: string;
   role: "user";
   isActive: boolean;
   createdAt: Date;
@@ -42,6 +43,8 @@ const userSchema = new Schema<IUser>(
       default: "local",
       required: true,
     },
+
+    photoUrl: { type: String, maxlength: 2048 },
 
     googleId: {
       type: String,

@@ -1,7 +1,8 @@
 
 import { Routes, Route, Link } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
+import AppShell from "./components/AppShell";
+import { ComingSoon, Help } from "./pages/PlatformInfo";
 import HeroSection from "./components/HeroSection";
 
 import Home from "./pages/Home";
@@ -22,10 +23,10 @@ import AdminMarketplace from "./pages/marketplace/AdminMarketplace";
 
 function App() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-white">
+    <AppShell>
 
       {/* Dynamic Navbar */}
-      <Navbar />
+
 
       {/* Page Routes */}
       <Routes>
@@ -46,6 +47,10 @@ function App() {
           }
         />
 
+        <Route path="/templates" element={<Home />} />
+        <Route path="/ats-checker" element={<ComingSoon kind="ats" />} />
+        <Route path="/gifts" element={<ComingSoon kind="gifts" />} />
+        <Route path="/help" element={<Help />} />
         {/* Template Details */}
         <Route
           path="/templates/:id"
@@ -108,7 +113,7 @@ function App() {
         />
 
       </Routes>
-    </div>
+    </AppShell>
   );
 }
 

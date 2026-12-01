@@ -494,7 +494,7 @@ export default function AdminDashboard() {
                 onClick={handleCloseEdit}
                 disabled={saving}
                 aria-label="Close edit form"
-                className="text-zinc-400 hover:text-white disabled:opacity-50"
+                className="text-zinc-400 hover:text-sv-ink disabled:opacity-50"
               >
                 <X size={22} />
               </button>
@@ -514,7 +514,7 @@ export default function AdminDashboard() {
                   onChange={(event) =>
                     handleInputChange("title", event.target.value)
                   }
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
                 />
               </div>
 
@@ -530,7 +530,7 @@ export default function AdminDashboard() {
                   onChange={(event) =>
                     handleInputChange("description", event.target.value)
                   }
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
                 />
               </div>
 
@@ -545,7 +545,7 @@ export default function AdminDashboard() {
                   onChange={(event) =>
                     handleInputChange("category", event.target.value)
                   }
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
                 />
               </div>
 
@@ -560,7 +560,7 @@ export default function AdminDashboard() {
                   onChange={(event) =>
                     handleInputChange("software", event.target.value)
                   }
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
                 />
               </div>
 
@@ -575,7 +575,7 @@ export default function AdminDashboard() {
                     handleInputChange("tags", event.target.value)
                   }
                   placeholder="cv, resume, modern"
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
                 />
               </div>
 
@@ -625,7 +625,7 @@ export default function AdminDashboard() {
 
             <h2
               id="delete-template-title"
-              className="text-xl font-bold text-white"
+              className="text-xl font-bold text-sv-ink"
             >
               Delete Template?
             </h2>
@@ -635,7 +635,7 @@ export default function AdminDashboard() {
               className="mt-3 text-sm leading-6 text-zinc-400"
             >
               Are you sure you want to permanently delete{" "}
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-sv-ink">
                 {templateToDelete.title}
               </span>
               ?

@@ -66,7 +66,7 @@ export default function UserRegister() {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-zinc-800 bg-zinc-900/80 py-3 pl-11 pr-4 text-white placeholder-zinc-500 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
+    "w-full rounded-xl border border-zinc-800 bg-zinc-900/80 py-3 pl-11 pr-4 text-sv-ink placeholder-zinc-500 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
 
   return (
     <main className="relative flex min-h-[85vh] items-center justify-center overflow-hidden px-4 py-14">
@@ -183,7 +183,7 @@ export default function UserRegister() {
                   aria-label={
                     showPassword ? "Hide password" : "Show password"
                   }
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-sv-ink"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

@@ -4,17 +4,18 @@ import { Link, Navigate } from "react-router-dom";
 import { useUserAuth } from "../../context/UserAuthContext";
 export const categories = ["Graphic Design", "Video Editing", "Motion Graphics", "Photography", "UI/UX Design", "Other"];
 const base=(import.meta.env.VITE_API_URL||"http://localhost:5000/api").replace(/\/$/,"")+"/marketplace";
+export const publicMediaUrl=(id:string)=>`${base}/media/${encodeURIComponent(id)}`;
 export const market=axios.create({baseURL:base,timeout:30000});
 export const member=axios.create({baseURL:base,timeout:120000});
 export const moderator=axios.create({baseURL:base,timeout:120000});
 member.interceptors.request.use(c=>{const t=sessionStorage.getItem("srivora_user_token");if(t)c.headers.set("Authorization",`Bearer ${t}`);return c;});
 moderator.interceptors.request.use(c=>{const t=sessionStorage.getItem("srivora_admin_token");if(t)c.headers.set("Authorization",`Bearer ${t}`);return c;});
-export type Seller={_id:string;displayName:string;category:string;bio:string;whatsapp:string;status?:string};
+export type Seller={_id:string;displayName:string;category:string;bio:string;whatsapp:string;status?:string;coverId?:string};
 export type Listing={_id:string;title:string;description:string;category:string;price:number;mime:string;status:string;sellerId?:{displayName:string;status:string}};
 export const errorText=(e:unknown)=>axios.isAxiosError(e)?String(e.response?.data?.message||"Request failed. Check your connection or sign in again."):"Something went wrong.";
 export const btn="inline-flex items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50";
 export const secondary="inline-flex items-center justify-center rounded-xl border border-zinc-700 px-4 py-3 text-sm hover:border-violet-400 disabled:opacity-50";
-export const field="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white focus:border-violet-500 outline-none";
+export const field="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sv-ink focus:border-violet-500 outline-none";
 export const panel="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5";
 export function Shell({title,subtitle,children}:{title:string;subtitle:string;children:ReactNode}){return <main className="mx-auto max-w-7xl px-4 py-12 sm:px-8"><p className="mb-3 text-xs font-semibold tracking-[.3em] text-violet-400">SRIVORA / CREATIVE NETWORK</p><h1 className="text-3xl font-bold sm:text-5xl">{title}</h1><p className="mb-8 mt-3 max-w-2xl text-zinc-400">{subtitle}</p>{children}</main>}
 export function UserGate({children}:{children:ReactNode}){const {user,loading}=useUserAuth();if(loading)return <p className="p-10">Loading account…</p>;return user?<>{children}</>:<Navigate to="/login" replace/>;}

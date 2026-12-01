@@ -3,6 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { ThemeProvider } from "./context/ThemeContext";
 import { UserAuthProvider } from "./context/UserAuthContext";
 import "./index.css";
 
@@ -13,7 +14,7 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <BrowserRouter>
       <UserAuthProvider>
-        <App />
+        <ThemeProvider><App /></ThemeProvider>
       </UserAuthProvider>
     </BrowserRouter>
   </React.StrictMode>

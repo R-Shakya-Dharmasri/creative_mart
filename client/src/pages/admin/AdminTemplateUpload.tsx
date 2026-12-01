@@ -140,12 +140,12 @@ export default function AdminTemplateUpload() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-10 text-white">
+    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-sv-ink">
       <div className="mx-auto max-w-3xl">
         <button
           type="button"
           onClick={() => navigate("/admin")}
-          className="mb-6 flex items-center gap-2 text-sm text-slate-400 hover:text-white"
+          className="mb-6 flex items-center gap-2 text-sm text-zinc-400 hover:text-sv-ink"
         >
           <ArrowLeft size={18} />
           Back to Dashboard
@@ -153,14 +153,14 @@ export default function AdminTemplateUpload() {
 
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Upload New Template</h1>
-          <p className="mt-2 text-slate-400">
+          <p className="mt-2 text-zinc-400">
             Add a new digital template to SriVora.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+          className="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-6"
         >
           <fieldset disabled={loading} className="space-y-6">
           {!isImage && <><div>
@@ -174,7 +174,7 @@ export default function AdminTemplateUpload() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Modern CV Template"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-indigo-500"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3 outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -189,7 +189,7 @@ export default function AdminTemplateUpload() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your template..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-indigo-500"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3 outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -204,7 +204,7 @@ export default function AdminTemplateUpload() {
                 required
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
               >
                 <option value="">Select category</option>
                 <option value="CV Templates">CV Templates</option>
@@ -224,7 +224,7 @@ export default function AdminTemplateUpload() {
                 id="software"
                 value={software}
                 onChange={(e) => setSoftware(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
               >
                 <option value="">Select software</option>
                 <option value="Microsoft Word">Microsoft Word</option>
@@ -246,32 +246,32 @@ export default function AdminTemplateUpload() {
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="cv, resume, professional"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
             />
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-zinc-500">
               Separate tags using commas.
             </p>
           </div>
 
           }
           {isImage ? <div className="space-y-4 rounded-xl border border-violet-500/30 p-5">
-            <label className="block">Image subcategory<input required maxLength={100} value={subcategory} onChange={e => setSubcategory(e.target.value)} className="block w-full bg-slate-800 p-3 rounded-lg" /></label>
+            <label className="block">Image subcategory<input required maxLength={100} value={subcategory} onChange={e => setSubcategory(e.target.value)} className="block w-full bg-zinc-800 p-3 rounded-lg" /></label>
             <label onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); addImages(Array.from(e.dataTransfer.files));}} className="block cursor-pointer rounded-xl border-2 border-dashed border-violet-500/50 p-8 text-center hover:bg-violet-500/10">
-              <UploadCloud className="mx-auto mb-3" size={32}/><strong>Drop images or click to browse</strong><p className="text-sm text-slate-400">WebP, PNG, JPG · Up to 50 per batch</p>
+              <UploadCloud className="mx-auto mb-3" size={32}/><strong>Drop images or click to browse</strong><p className="text-sm text-zinc-400">WebP, PNG, JPG · Up to 50 per batch</p>
               <input type="file" multiple accept=".webp,.png,.jpg,.jpeg" className="block mx-auto mt-4 max-w-full" onChange={e => {addImages(Array.from(e.target.files ?? [])); e.target.value = "";}} />
             </label>
             <p>{imageFiles.length} selected · {imageFiles.filter(r => r.status === "done").length} uploaded</p>
             <progress className="w-full accent-violet-500" max={Math.max(1,imageFiles.length)} value={imageFiles.filter(r => r.status === "done").length}/>
-            {imageFiles.map(row => <div key={row.id} className="space-y-3 rounded-xl border border-slate-700 p-4">
+            {imageFiles.map(row => <div key={row.id} className="space-y-3 rounded-xl border border-zinc-700 p-4">
               <div className="flex flex-wrap justify-between gap-2"><span className="break-all text-sm">{row.file.name}</span><span className="text-violet-300">{row.status}</span></div>
-              <label className="block text-sm">Title<input disabled={row.status === "done"} required maxLength={120} value={row.title} onChange={e => editImage(row.id,{title:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
-              <label className="block text-sm">Description<textarea disabled={row.status === "done"} required maxLength={5000} value={row.description} onChange={e => editImage(row.id,{description:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
-              <label className="block text-sm">Tags (comma-separated)<input disabled={row.status === "done"} value={row.tags} onChange={e => editImage(row.id,{tags:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
+              <label className="block text-sm">Title<input disabled={row.status === "done"} required maxLength={120} value={row.title} onChange={e => editImage(row.id,{title:e.target.value})} className="block w-full rounded-lg bg-zinc-800 p-3"/></label>
+              <label className="block text-sm">Description<textarea disabled={row.status === "done"} required maxLength={5000} value={row.description} onChange={e => editImage(row.id,{description:e.target.value})} className="block w-full rounded-lg bg-zinc-800 p-3"/></label>
+              <label className="block text-sm">Tags (comma-separated)<input disabled={row.status === "done"} value={row.tags} onChange={e => editImage(row.id,{tags:e.target.value})} className="block w-full rounded-lg bg-zinc-800 p-3"/></label>
               {row.error && <p className="text-sm text-red-300">{row.error}</p>}
-              <button type="button" onClick={() => setImageFiles(old => old.filter(r => r.id !== row.id))} className="text-sm text-slate-400 hover:text-white">{row.status === "done" ? "Clear completed row" : "Remove from queue"}</button>
+              <button type="button" onClick={() => setImageFiles(old => old.filter(r => r.id !== row.id))} className="text-sm text-zinc-400 hover:text-sv-ink">{row.status === "done" ? "Clear completed row" : "Remove from queue"}</button>
             </div>)}
             <p role="status">{progress}</p>
-          </div> : <div className="space-y-5 rounded-xl border border-dashed border-slate-700 p-5">
+          </div> : <div className="space-y-5 rounded-xl border border-dashed border-zinc-700 p-5">
             <div className="flex items-center gap-2 text-indigo-400">
               <UploadCloud size={20} />
               <h2 className="font-semibold">Upload Files</h2>
@@ -289,10 +289,10 @@ export default function AdminTemplateUpload() {
                 onChange={(e) =>
                   setThumbnail(e.target.files?.[0] ?? null)
                 }
-                className="block w-full text-sm text-slate-300"
+                className="block w-full text-sm text-zinc-300"
               />
               {thumbnail && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-zinc-400">
                   Selected: {thumbnail.name}
                 </p>
               )}
@@ -309,9 +309,9 @@ export default function AdminTemplateUpload() {
                 required
                 accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm"
                 onChange={handlePreviews}
-                className="block w-full text-sm text-slate-300"
+                className="block w-full text-sm text-zinc-300"
               />
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-zinc-400">
                 {previews.length} / 5 preview files selected
               </p>
             </div>
@@ -328,10 +328,10 @@ export default function AdminTemplateUpload() {
                 onChange={(e) =>
                   setTemplateFile(e.target.files?.[0] ?? null)
                 }
-                className="block w-full text-sm text-slate-300"
+                className="block w-full text-sm text-zinc-300"
               />
               {templateFile && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-zinc-400">
                   Selected: {templateFile.name}
                 </p>
               )}

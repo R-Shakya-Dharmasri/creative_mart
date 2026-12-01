@@ -51,7 +51,7 @@ export default function AdminLogin() {
             <LockKeyhole size={28} />
           </div>
 
-          <h1 className="text-3xl font-bold text-white">
+          <h1 className="text-3xl font-bold text-sv-ink">
             Admin Login
           </h1>
 
@@ -83,7 +83,7 @@ export default function AdminLogin() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@example.com"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3 pl-12 pr-4 text-white outline-none focus:border-violet-500"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3 pl-12 pr-4 text-sv-ink outline-none focus:border-violet-500"
               />
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function AdminLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-violet-500"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sv-ink outline-none focus:border-violet-500"
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function AdminLogin() {
 
         <Link
           to="/"
-          className="mt-8 flex items-center justify-center gap-2 text-sm text-zinc-400 hover:text-white"
+          className="mt-8 flex items-center justify-center gap-2 text-sm text-zinc-400 hover:text-sv-ink"
         >
           <ArrowLeft size={16} />
           Back to SriVora

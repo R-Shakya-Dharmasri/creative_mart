@@ -3,9 +3,11 @@ import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { useUserAuth } from "../context/UserAuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { loginWithGoogle } from "../services/userAuthService";
 
 export default function GoogleSignIn({ disabled = false }: { disabled?: boolean }) {
+  const { theme } = useTheme();
   const clientId = String(import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,7 @@ export default function GoogleSignIn({ disabled = false }: { disabled?: boolean 
       disabled ? <p className="text-center text-sm text-zinc-500">Please wait for sign-in to finish.</p> :
       <div className="flex justify-center">
         <GoogleOAuthProvider clientId={clientId} onScriptLoadError={() => setError("Google sign-in could not load. Check your connection and try again.")}>
-          <GoogleLogin onSuccess={response => void signIn(response.credential)} onError={() => setError("Google sign-in was unsuccessful. Please try again.")} theme="filled_black" size="large" shape="rectangular" text="continue_with" />
+          <GoogleLogin onSuccess={response => void signIn(response.credential)} onError={() => setError("Google sign-in was unsuccessful. Please try again.")} theme={theme === "dark" ? "filled_black" : "outline"} size="large" shape="rectangular" text="continue_with" />
         </GoogleOAuthProvider>
       </div>}
     {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}

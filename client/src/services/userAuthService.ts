@@ -16,6 +16,7 @@ export interface SriVoraUser {
   name: string;
   email: string;
   role: "user";
+  photoUrl?: string;
   authProvider?: "local" | "google";
   createdAt?: string;
 }

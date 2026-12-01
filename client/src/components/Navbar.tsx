@@ -1,119 +1,16 @@
-import { useEffect, useState } from "react";
-import { member } from "../pages/marketplace/shared";
-
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import { useUserAuth } from "../context/UserAuthContext";
-import { LogOut, UserRound } from "lucide-react";
-import FilmStripLogo from "./FilmStripLogo";
-
-export default function Navbar() {
-  const { user, loading, logout } = useUserAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [hasSeller, setHasSeller] = useState(false);
-  useEffect(() => {
-    if (!user) { setHasSeller(false); return; }
-    const controller = new AbortController();
-    member.get("/seller-status", { signal: controller.signal }).then(({data}) => {
-      if (!controller.signal.aborted) setHasSeller(Boolean(data.hasSeller));
-    }).catch(() => {});
-    const refresh = () => {
-      member.get("/seller-status", { signal: controller.signal }).then(({data}) => {
-        if (!controller.signal.aborted) setHasSeller(Boolean(data.hasSeller));
-      }).catch(() => {});
-    };
-    window.addEventListener("srivora-seller-changed", refresh);
-    return () => { controller.abort(); window.removeEventListener("srivora-seller-changed", refresh); };
-  }, [user?.id, location.pathname]);
-
-  function handleLogout() {
-    logout();
-    navigate("/", { replace: true });
-  }
-
-  function scrollToTemplates() {
-    if (location.pathname === "/") {
-      document.getElementById("templates")?.scrollIntoView({
-        behavior: "smooth",
-      });
-    } else {
-      navigate("/#templates");
-
-      setTimeout(() => {
-        document.getElementById("templates")?.scrollIntoView({
-          behavior: "smooth",
-        });
-      }, 100);
-    }
-  }
-
-  return (
-    <nav className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/90 px-4 py-2 backdrop-blur-xl sm:px-8">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-
-        {/* SriVora Animated Logo */}
-        <Link
-          to="/"
-          className="flex shrink-0 items-center"
-          aria-label="SriVora Home"
-        >
-          <FilmStripLogo />
-        </Link>
-
-        {/* Navigation Actions */}
-        <div className="flex flex-wrap items-center gap-3">
-
-          <Link to="/creators" className="rounded-lg px-3 py-2 font-medium text-violet-300 hover:text-white">Find Creators</Link>
-          <Link to="/seller" className="rounded-lg border border-violet-500/40 px-3 py-2 text-sm font-medium text-violet-300 hover:bg-violet-500/10">{user && hasSeller ? "Seller Workspace" : "Become a Seller"}</Link>
-
-          {!loading &&
-            (user ? (
-              <>
-                <Link
-                  to="/profile"
-                  className="flex items-center gap-2 rounded-lg px-4 py-2 font-medium text-zinc-300 transition hover:text-white"
-                >
-                  <UserRound size={18} />
-                  My Profile
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 font-medium text-zinc-300 transition hover:border-red-500/50 hover:text-red-400"
-                >
-                  <LogOut size={17} />
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="rounded-lg px-4 py-2 font-medium text-zinc-300 transition hover:text-white"
-                >
-                  Login
-                </Link>
-
-                <Link
-                  to="/register"
-                  className="rounded-lg border border-violet-500/40 px-4 py-2 font-medium text-violet-300 transition hover:bg-violet-500/10"
-                >
-                  Sign Up
-                </Link>
-              </>
-            ))}
-
-          <button
-            type="button"
-            onClick={scrollToTemplates}
-            className="hidden rounded-lg bg-violet-600 px-5 py-2 font-medium text-white transition hover:bg-violet-700 sm:inline-block"
-          >
-            Explore Templates
-          </button>
-
-        </div>
-      </div>
-    </nav>
-  );
+import { useTheme } from "../context/ThemeContext";
+import Avatar from "./Avatar";
+export default function Navbar({ open, onToggle, admin }: { open: boolean; onToggle: () => void; admin: boolean }) {
+  const { theme, toggle } = useTheme();
+  const { user, loading } = useUserAuth();
+  return <header className="sv-topbar">
+    <div className="sv-top-left"><button type="button" className="sv-icon-button sv-menu-button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="sv-navigation" onClick={onToggle}>{open ? <X size={22}/> : <Menu size={22}/>}</button><Link className="sv-brand" to="/" aria-label="SriVora home"><img src="/images/srivora-logo.png" alt="SriVora"/></Link><span className="sv-top-divider"/><span className="sv-top-caption">{admin ? "Administration" : "Creative workspace"}</span></div>
+    <div className="sv-top-actions"><button type="button" className="sv-icon-button" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} onClick={toggle}>{theme === "dark" ? <Sun size={20}/> : <Moon size={20}/>}</button>
+      {!admin && !loading && (user ? <Link to="/profile" className="sv-account-link" aria-label="My profile"><Avatar name={user.name} photo={user.photoUrl}/><span className="sv-account-name">{user.name}</span></Link> : <><Link className="sv-login" to="/login"><UserRound size={17}/> <span>Login</span></Link><Link className="sv-primary" to="/register">Sign up</Link></>)}
+      {admin && <Link className="sv-login" to="/">Public site</Link>}
+    </div>
+  </header>;
 }

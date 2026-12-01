@@ -256,6 +256,7 @@ export async function getUserProfile(
         email: user.email,
         role: user.role,
         authProvider: user.authProvider,
+        photoUrl: user.photoUrl,
         createdAt: user.createdAt,
       },
     });

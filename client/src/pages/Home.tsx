@@ -1,4 +1,3 @@
-import CreativeBackground from "../components/CreativeBackground";
 import { motion, useReducedMotion } from "motion/react";
 
 import { useEffect, useState } from "react";
@@ -85,8 +84,6 @@ export default function Home() {
           })
         );
 
-        // Debug image URLs
-        console.log("Mapped templates:", mappedTemplates);
 
         if (active) {
           setTemplates(mappedTemplates);
@@ -125,14 +122,13 @@ export default function Home() {
   });
 
   return (
-    <main className="relative isolate overflow-hidden min-h-screen bg-zinc-950 px-6 py-16 text-white md:px-12">
-      <CreativeBackground />
+    <main className="relative px-4 py-10 sm:px-8">
       <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* Section Heading */}
         <div className="mb-10">
           <h2 className="text-3xl font-bold md:text-4xl">
-            Explore Free Templates
+            Creative asset library
           </h2>
 
           <p className="mt-3 text-zinc-400">
@@ -153,7 +149,7 @@ export default function Home() {
             placeholder="Search templates..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-4 pl-12 pr-4 text-white outline-none transition focus:border-violet-500"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-4 pl-12 pr-4 text-sv-ink outline-none transition focus:border-violet-500"
           />
         </div>
 
@@ -226,6 +222,7 @@ export default function Home() {
                   onClick={() => {
                     setSearchQuery("");
                     setActiveCategory("All Templates");
+                    setSubcategory("");
                   }}
                   className="mt-6 rounded-lg bg-violet-600 px-6 py-3 font-medium hover:bg-violet-700"
                 >
