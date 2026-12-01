@@ -11,7 +11,7 @@ export default function TemplateCard({
   template,
 }: TemplateCardProps) {
   return (
-    <div className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 transition hover:border-violet-500/50">
+    <div className="group overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 transition duration-300 hover:border-violet-500/50 hover:shadow-lg hover:shadow-violet-900/30">
 
       <Link to={`/templates/${template.id}`}>
         <img

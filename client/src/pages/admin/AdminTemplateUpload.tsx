@@ -1,5 +1,5 @@
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, useRef, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowLeft, UploadCloud, Loader2 } from "lucide-react";
@@ -9,6 +9,8 @@ import {
   type TemplateUploadData,
 } from "../../services/templateService";
 
+type ImageRow = { id: string; file: File; title: string; description: string; tags: string; status: "pending" | "uploading" | "done" | "failed"; error?: string };
+
 export default function AdminTemplateUpload() {
   const navigate = useNavigate();
 
@@ -16,7 +18,15 @@ export default function AdminTemplateUpload() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("Christmas");
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imageFiles, setImageFiles] = useState<ImageRow[]>([]);
+  const busy = useRef(false);
+  const addImages = (files: File[]) => {
+    if (busy.current) return;
+    const valid = files.filter(f => /\.(webp|png|jpe?g)$/i.test(f.name) && f.size > 0 && f.size <= 100 * 1024 * 1024);
+    setError(valid.length !== files.length ? "Unsupported or oversized files skipped." : "");
+    setImageFiles(old => [...old, ...valid.map(file => ({ id: crypto.randomUUID(), file, title: file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ").slice(0,120), description: `${subcategory} creative image`, tags: `${subcategory}, image`, status: "pending" as const }))].slice(0,50));
+  };
+  const editImage = (id: string, patch: Partial<ImageRow>) => setImageFiles(old => old.map(row => row.id === id ? {...row, ...patch} : row));
   const [progress, setProgress] = useState("");
   const isImage = category === "Images";
   const [software, setSoftware] = useState("");
@@ -50,18 +60,27 @@ export default function AdminTemplateUpload() {
     setSuccess("");
 
     if (isImage) {
-      if (!imageFiles.length || !subcategory.trim()) { setError("Select images and subcategory"); return; }
+      if (busy.current) return;
+      const pending = imageFiles.filter(row => row.status !== "done");
+      if (!pending.length || !subcategory.trim() || pending.some(row => !row.title.trim() || !row.description.trim())) { setError("Select images and fill in their titles, descriptions and subcategory."); return; }
+      busy.current = true;
       setLoading(true);
-      let completed = 0;
+      let completed = imageFiles.length - pending.length;
       try {
-        for (const file of imageFiles) {
-          const name = file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ").slice(0, 120);
-          await uploadTemplate({ title: name, description: `${subcategory} creative image`, category: "Images", subcategory, software: "Other", tags: `${subcategory}, image`, thumbnail: file, previews: [], templateFile: file });
-          completed++; setProgress(`${completed}/${imageFiles.length} uploaded`);
+        for (const row of pending) {
+          editImage(row.id, {status: "uploading", error: undefined});
+          try {
+            await uploadTemplate({ title: row.title.trim(), description: row.description.trim(), category: "Images", subcategory: subcategory.trim(), software: "Other", tags: row.tags, thumbnail: row.file, previews: [], templateFile: row.file });
+            editImage(row.id, {status: "done"});
+            completed++;
+          } catch (err) {
+            editImage(row.id, {status: "failed", error: axios.isAxiosError(err) ? String(err.response?.data?.message ?? err.message) : String(err)});
+          }
+          setProgress(`${completed}/${imageFiles.length} uploaded`);
         }
-        navigate("/admin");
-      } catch { setImageFiles(imageFiles.slice(completed)); setError(`${completed} uploaded; remaining files retained for retry.`); }
-      finally { setLoading(false); }
+        if (completed === imageFiles.length) setSuccess("All images uploaded successfully.");
+        else setError("Some uploads failed. Check the dashboard before retrying a timed-out request.");
+      } finally { busy.current = false; setLoading(false); }
       return;
     }
 
@@ -143,7 +162,8 @@ export default function AdminTemplateUpload() {
           onSubmit={handleSubmit}
           className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
         >
-          <div>
+          <fieldset disabled={loading} className="space-y-6">
+          {!isImage && <><div>
             <label htmlFor="title" className="mb-2 block text-sm">
               Template Title *
             </label>
@@ -173,6 +193,7 @@ export default function AdminTemplateUpload() {
             />
           </div>
 
+          </>}
           <div className="grid gap-5 md:grid-cols-2">
             <div>
               <label htmlFor="category" className="mb-2 block text-sm">
@@ -216,7 +237,7 @@ export default function AdminTemplateUpload() {
             </div>
           </div>
 
-          <div>
+          {!isImage && <div>
             <label htmlFor="tags" className="mb-2 block text-sm">
               Tags
             </label>
@@ -232,7 +253,25 @@ export default function AdminTemplateUpload() {
             </p>
           </div>
 
-          {isImage ? <div className="space-y-4 rounded-xl border border-slate-700 p-5"><label className="block">Image subcategory<input required maxLength={100} value={subcategory} onChange={e => setSubcategory(e.target.value)} className="block w-full bg-slate-800 p-3 rounded-lg" /></label><input type="file" multiple accept=".webp,.png,.jpg,.jpeg" onChange={e => {setImageFiles(Array.from(e.target.files ?? [])); setProgress("");}} /><p>{imageFiles.length} images selected. Titles generated from filenames.</p><p role="status">{progress}</p></div> : <div className="space-y-5 rounded-xl border border-dashed border-slate-700 p-5">
+          }
+          {isImage ? <div className="space-y-4 rounded-xl border border-violet-500/30 p-5">
+            <label className="block">Image subcategory<input required maxLength={100} value={subcategory} onChange={e => setSubcategory(e.target.value)} className="block w-full bg-slate-800 p-3 rounded-lg" /></label>
+            <label onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); addImages(Array.from(e.dataTransfer.files));}} className="block cursor-pointer rounded-xl border-2 border-dashed border-violet-500/50 p-8 text-center hover:bg-violet-500/10">
+              <UploadCloud className="mx-auto mb-3" size={32}/><strong>Drop images or click to browse</strong><p className="text-sm text-slate-400">WebP, PNG, JPG · Up to 50 per batch</p>
+              <input type="file" multiple accept=".webp,.png,.jpg,.jpeg" className="block mx-auto mt-4 max-w-full" onChange={e => {addImages(Array.from(e.target.files ?? [])); e.target.value = "";}} />
+            </label>
+            <p>{imageFiles.length} selected · {imageFiles.filter(r => r.status === "done").length} uploaded</p>
+            <progress className="w-full accent-violet-500" max={Math.max(1,imageFiles.length)} value={imageFiles.filter(r => r.status === "done").length}/>
+            {imageFiles.map(row => <div key={row.id} className="space-y-3 rounded-xl border border-slate-700 p-4">
+              <div className="flex flex-wrap justify-between gap-2"><span className="break-all text-sm">{row.file.name}</span><span className="text-violet-300">{row.status}</span></div>
+              <label className="block text-sm">Title<input disabled={row.status === "done"} required maxLength={120} value={row.title} onChange={e => editImage(row.id,{title:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
+              <label className="block text-sm">Description<textarea disabled={row.status === "done"} required maxLength={5000} value={row.description} onChange={e => editImage(row.id,{description:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
+              <label className="block text-sm">Tags (comma-separated)<input disabled={row.status === "done"} value={row.tags} onChange={e => editImage(row.id,{tags:e.target.value})} className="block w-full rounded-lg bg-slate-800 p-3"/></label>
+              {row.error && <p className="text-sm text-red-300">{row.error}</p>}
+              <button type="button" onClick={() => setImageFiles(old => old.filter(r => r.id !== row.id))} className="text-sm text-slate-400 hover:text-white">{row.status === "done" ? "Clear completed row" : "Remove from queue"}</button>
+            </div>)}
+            <p role="status">{progress}</p>
+          </div> : <div className="space-y-5 rounded-xl border border-dashed border-slate-700 p-5">
             <div className="flex items-center gap-2 text-indigo-400">
               <UploadCloud size={20} />
               <h2 className="font-semibold">Upload Files</h2>
@@ -300,6 +339,7 @@ export default function AdminTemplateUpload() {
           </div>
 
           }
+          </fieldset>
           {error && (
             <p role="alert" className="rounded-lg bg-red-950 p-3 text-sm text-red-300">
               {error}
@@ -314,7 +354,7 @@ export default function AdminTemplateUpload() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (isImage && !imageFiles.some(r => r.status !== "done"))}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
@@ -325,7 +365,7 @@ export default function AdminTemplateUpload() {
             ) : (
               <>
                 <UploadCloud size={18} />
-                Publish Template
+                {isImage ? "Upload / Retry Images" : "Publish Template"}
               </>
             )}
           </button>

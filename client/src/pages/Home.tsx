@@ -1,3 +1,5 @@
+import CreativeBackground from "../components/CreativeBackground";
+import { motion, useReducedMotion } from "motion/react";
 
 import { useEffect, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
@@ -47,6 +49,7 @@ function getImageUrl(imagePath?: string): string {
 }
 
 export default function Home() {
+  const reduced = useReducedMotion();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] =
@@ -122,8 +125,9 @@ export default function Home() {
   });
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-6 py-16 text-white md:px-12">
-      <div className="mx-auto max-w-7xl">
+    <main className="relative isolate overflow-hidden min-h-screen bg-zinc-950 px-6 py-16 text-white md:px-12">
+      <CreativeBackground />
+      <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* Section Heading */}
         <div className="mb-10">
@@ -200,10 +204,7 @@ export default function Home() {
             {filteredTemplates.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {filteredTemplates.map((template) => (
-                  <TemplateCard
-                    key={template.id}
-                    template={template}
-                  />
+                  <motion.div key={template.id} initial={reduced ? false : {opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true, amount:0.15}} transition={{duration:reduced ? 0 : 0.4}}><TemplateCard template={template}/></motion.div>
                 ))}
               </div>
             ) : (
